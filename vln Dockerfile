@@ -1,0 +1,16 @@
+# DEMO 1: The CVE Wake-Up Call
+# Use this to show the audience the 141+ CVEs hidden in standard images.
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Bad Practice: Copying everything including local dev files
+COPY requirements.txt .
+
+# Bad Practice: Running as root
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app/ .
+# Start the server
+CMD ["python", "app/server.py"]

@@ -1,0 +1,27 @@
+# DEMO 3 & 4: The Hardened Production Stack
+# Implementation of DHI, Multi-stage builds, and Non-root users.
+
+# --- STAGE 1: The Hardened Build Room ---
+FROM dhi.io/python:3.14.3 AS builder
+WORKDIR /build
+COPY requirements.txt .
+# Install dependencies into a local directory to keep the final image clean
+RUN pip install --no-cache-dir --target=/deps -r requirements.txt
+
+# --- STAGE 2: The Hardened Runtime (Distroless) ---
+FROM dhi.io/python:3.14.3
+WORKDIR /app
+
+# Copy only the pre-installed dependencies and application code
+COPY --from=builder /deps /app/deps
+COPY app/ /app/
+
+# Principle of Least Privilege: Create and switch to a non-root user
+RUN adduser --system --uid 1001 appuser
+USER appuser
+
+# Set Python path to include our hardened dependency folder
+ENV PYTHONPATH="/app/deps"
+
+# Start the server (CMD needs to match the new path in STAGE 2)
+CMD ["python", "server.py"]

@@ -1,0 +1,7 @@
+Prevents sensitive local files from being accidentally baked into the image
+
+pycache
+*.pyc
+.git
+.env
+.vscode
